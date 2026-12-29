@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-label="A transaction becomes features, then a calibrated probability, then a cost-based decision: approve, review or decline"><rect width="1280" height="400" rx="16" fill="#0F1B2D"/>
+<rect x="48" y="130" width="192" height="140" rx="12" fill="#182940" stroke="#3A5273" stroke-width="1.5"/><text x="68" y="172" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#F2F5F9">Transaction</text>
+<text x="68" y="206" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">amount, merchant,</text>
+<text x="68" y="232" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">time, location</text>
+<path d="M246 200h30m-9 -7l9 7l-9 7" fill="none" stroke="#9DB0C8" stroke-width="2.5"/>
+<rect x="288" y="130" width="192" height="140" rx="12" fill="#182940" stroke="#3A5273" stroke-width="1.5"/><text x="308" y="172" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#F2F5F9">Features</text>
+<text x="308" y="206" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">card history from</text>
+<text x="308" y="232" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">Redis, live</text>
+<path d="M486 200h30m-9 -7l9 7l-9 7" fill="none" stroke="#9DB0C8" stroke-width="2.5"/>
+<rect x="528" y="130" width="192" height="140" rx="12" fill="#182940" stroke="#3A5273" stroke-width="1.5"/><text x="548" y="172" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#F2F5F9">Model</text>
+<text x="548" y="206" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">calibrated fraud</text>
+<text x="548" y="232" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">probability</text>
+<path d="M726 200h30m-9 -7l9 7l-9 7" fill="none" stroke="#9DB0C8" stroke-width="2.5"/>
+<rect x="768" y="130" width="192" height="140" rx="12" fill="#182940" stroke="#3A5273" stroke-width="1.5"/><text x="788" y="172" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#F2F5F9">Policy</text>
+<text x="788" y="206" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">weighs the cost of</text>
+<text x="788" y="232" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">each option</text>
+<path d="M960 200C990 200 985 100 1016 100" fill="none" stroke="#4FC79A" stroke-width="2.5"/><rect x="1016" y="56" width="216" height="88" rx="12" fill="#182940" stroke="#4FC79A" stroke-width="2"/><text x="1036" y="94" font-family="Consolas, Menlo, monospace" font-size="22" font-weight="700" fill="#4FC79A">approve</text><text x="1036" y="122" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">goes through</text>
+<path d="M960 200C990 200 985 200 1016 200" fill="none" stroke="#F5B84B" stroke-width="2.5"/><rect x="1016" y="156" width="216" height="88" rx="12" fill="#182940" stroke="#F5B84B" stroke-width="2"/><text x="1036" y="194" font-family="Consolas, Menlo, monospace" font-size="22" font-weight="700" fill="#F5B84B">review</text><text x="1036" y="222" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">an analyst checks it</text>
+<path d="M960 200C990 200 985 300 1016 300" fill="none" stroke="#FF6B5E" stroke-width="2.5"/><rect x="1016" y="256" width="216" height="88" rx="12" fill="#182940" stroke="#FF6B5E" stroke-width="2"/><text x="1036" y="294" font-family="Consolas, Menlo, monospace" font-size="22" font-weight="700" fill="#FF6B5E">decline</text><text x="1036" y="322" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9DB0C8">blocked</text>
+</svg>
