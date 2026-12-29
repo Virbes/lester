@@ -1,0 +1,7 @@
+"""Tablas SQLAlchemy."""
+
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    """Base de todas las tablas; Alembic lee su metadata."""

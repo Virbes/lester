@@ -1,0 +1,14 @@
+{
+  "name": "lester",
+  "dockerComposeFile": ["../compose.yaml", "../compose.override.yaml"],
+  "service": "dev",
+  "runServices": ["dev"],
+  "workspaceFolder": "/app",
+  "remoteUser": "lester",
+  "customizations": {
+    "vscode": {
+      "settings": { "python.defaultInterpreterPath": "/opt/venv/bin/python" },
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "ms-python.mypy-type-checker"]
+    }
+  }
+}

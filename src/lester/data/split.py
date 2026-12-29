@@ -1,0 +1,1 @@
+"""Cortes temporales con gap."""

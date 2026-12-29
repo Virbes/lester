@@ -1,0 +1,174 @@
+name: lester
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: lester
+    volumes:
+      - pg_data:/var/lib/postgresql # En v18 ya no es /var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Por TCP: durante la inicialización Postgres solo escucha en el socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d lester"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis_data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:${SEAWEEDFS_TAG}
+    # -ip fijo: por defecto usa la IP del contenedor, que cambia al recrearlo.
+    command: ["mini", "-dir=/data", "-ip=seaweedfs", "-ip.bind=0.0.0.0"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      S3_BUCKET: mlflow,datasets,reports
+    volumes: ["s3_data:/data"]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8333"]
+      interval: 5s
+      retries: 20
+
+  mlflow:
+    build: { context: ., dockerfile: docker/mlflow/Dockerfile }
+    image: lester-mlflow
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri ${MLFLOW_BACKEND_URI}
+      --artifacts-destination s3://mlflow
+      --allowed-hosts mlflow:5000,localhost:5000,127.0.0.1:5000
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://seaweedfs:8333
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+    ports: ["127.0.0.1:5000:5000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      seaweedfs: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  migrate:
+    build: { context: ., dockerfile: docker/app/Dockerfile, target: api }
+    image: lester-api
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: { context: ., dockerfile: docker/app/Dockerfile, target: api }
+    image: lester-api
+    env_file: .env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      mlflow: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  prefect-server:
+    profiles: [pipelines]
+    # Imagen oficial: el servidor de Prefect 3.8.8 no arranca con FastAPI 0.170 (la de la API).
+    # Usa la misma versión de Prefect que pyproject.toml.
+    image: prefecthq/prefect:3.8.8-python3.13
+    user: "1000:1000"
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    environment:
+      PREFECT_HOME: /tmp/prefect
+      PREFECT_UI_STATIC_DIRECTORY: /tmp/prefect/ui
+      PREFECT_API_DATABASE_CONNECTION_URL: ${PREFECT_DATABASE_URL}
+      PREFECT_UI_API_URL: http://localhost:4200/api
+    ports: ["127.0.0.1:4200:4200"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4200/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  prefect-worker:
+    profiles: [pipelines]
+    build: { context: ., dockerfile: docker/app/Dockerfile, target: worker }
+    image: lester-worker
+    env_file: .env
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+    volumes: ["./data:/app/data"]
+    depends_on:
+      prefect-server: { condition: service_healthy }
+      mlflow: { condition: service_healthy }
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./docker/prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      prometheus: { condition: service_started }
+      postgres: { condition: service_healthy }
+
+  # Se ejecuta a demanda con `make simulate`.
+  simulator:
+    profiles: [tools]
+    build: { context: ., dockerfile: docker/app/Dockerfile, target: dev }
+    image: lester-dev
+    command: ["python", "-m", "lester.simulator.replay"]
+    env_file: .env
+    volumes: ["./data:/app/data:ro"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  jupyter:
+    profiles: [tools]
+    build: { context: ., dockerfile: docker/app/Dockerfile, target: dev }
+    image: lester-dev
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./notebooks:/app/notebooks
+    ports: ["127.0.0.1:8888:8888"]
+
+volumes:
+  pg_data:
+  redis_data:
+  s3_data:
+  prometheus_data:
+  grafana_data:

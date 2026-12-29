@@ -102,10 +102,10 @@ flowchart LR
 > [!IMPORTANT]
 > These commands describe the planned workflow and will work as each roadmap phase lands.
 
-You need Docker with Compose, [uv](https://docs.astral.sh/uv/), Make and a Kaggle account.
+You need Docker with Compose, Git, Make and a Kaggle account. Python, uv and every library run inside Docker. On Windows, work from WSL2.
 
 ```bash
-make setup      # create .env and install dependencies
+make setup      # create .env, build the dev image and enable pre-commit
 make up         # start the core services
 make data       # download, validate and clean the dataset
 make train      # train and register a candidate model

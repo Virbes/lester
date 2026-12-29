@@ -1,0 +1,1 @@
+"""Valida y guarda etiquetas."""

@@ -1,0 +1,17 @@
+.git
+.github
+.githooks
+.devcontainer
+.cursor
+.env
+.venv
+.python-version
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache
+data
+docs
+notebooks
+tests
+vzt

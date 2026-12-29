@@ -1,0 +1,49 @@
+# Solo desarrollo. Compose lo carga automáticamente junto a compose.yaml.
+services:
+  postgres:
+    ports: ["127.0.0.1:5432:5432"]
+
+  redis:
+    ports: ["127.0.0.1:6379:6379"]
+
+  seaweedfs:
+    ports: ["127.0.0.1:8333:8333"]
+
+  migrate:
+    volumes:
+      - ./src:/app/src
+      - ./migrations:/app/migrations
+
+  api:
+    command: ["uvicorn", "lester.serving.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "src"]
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs:ro
+
+  prefect-worker:
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs:ro
+
+  simulator:
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs:ro
+
+  jupyter:
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs:ro
+
+  # Herramientas (uv, ruff, mypy, pytest, pre-commit) sobre el repositorio montado.
+  # Lo usan el Makefile y .devcontainer; `make up` no lo arranca.
+  dev:
+    profiles: [dev]
+    build: { context: ., dockerfile: docker/app/Dockerfile, target: dev }
+    image: lester-dev
+    command: ["sleep", "infinity"]
+    init: true
+    environment:
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [".:/app"]

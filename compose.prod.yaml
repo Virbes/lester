@@ -1,0 +1,60 @@
+# Uso: docker compose -f compose.yaml -f compose.prod.yaml up -d
+# Solo la API publica un puerto (en 127.0.0.1, detrás de un proxy inverso).
+services:
+  postgres:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1g }
+
+  redis:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }
+
+  seaweedfs:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1g }
+
+  mlflow:
+    restart: unless-stopped
+    ports: !reset []
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 2g }
+
+  api:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 1g }
+
+  prefect-server:
+    restart: unless-stopped
+    ports: !reset []
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1g }
+
+  prefect-worker:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 4g }
+
+  prometheus:
+    restart: unless-stopped
+    ports: !reset []
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }
+
+  grafana:
+    restart: unless-stopped
+    ports: !reset []
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }

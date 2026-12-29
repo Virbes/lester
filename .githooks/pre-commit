@@ -1,0 +1,13 @@
+#!/bin/sh
+# Ejecuta pre-commit dentro de Docker. Lo activa `make setup`.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+# Git puede usar un índice temporal (git commit -a): se traduce a la ruta del contenedor.
+index=".git/${GIT_INDEX_FILE##*/}"
+[ -n "$GIT_INDEX_FILE" ] || index=".git/index"
+
+# MSYS_NO_PATHCONV evita que Git Bash en Windows altere las rutas.
+MSYS_NO_PATHCONV=1 exec docker compose run --rm --no-deps -T \
+    --user "$(id -u):$(id -g)" -e HOME=/tmp -e GIT_INDEX_FILE="/app/$index" \
+    dev pre-commit run

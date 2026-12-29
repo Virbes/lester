@@ -1,0 +1,46 @@
+---
+description: Resaltar o colorear texto seleccionado con spans HTML y la paleta del proyecto
+alwaysApply: true
+---
+
+# Colores de texto y resaltado
+
+Cuando el usuario pida colorear, resaltar o poner fondo a un texto seleccionado, lee esta regla y aplica el formato HTML. No inventes otros colores.
+
+## Paleta
+
+| Color    | Hex       |
+|----------|-----------|
+| Amarillo | `#fff066` |
+| Verde    | `#7df066` |
+| Azul     | `#8fdef9` |
+| Rosa     | `#f799d1` |
+| Rojo     | `#eb4949` |
+
+## Cómo aplicar
+
+- Si el texto no tiene HTML, envuélvelo en un `<span>` con el `style` correspondiente.
+- Si ya tiene HTML (por ejemplo un `<span>`), conserva el marcado y solo añade o actualiza el `style`.
+- Fondo / resaltado: `background-color` con el hex pedido y `color: #111` para que el texto se lea.
+- Color de letra: `color` con el hex pedido.
+- Si piden un color fuera de la paleta, usa el más cercano de la tabla y dilo.
+
+## Ejemplos
+
+Pedido: "coloca un fondo verde para este texto seleccionado"
+
+```html
+<span style="background-color: #7df066; color: #111;">Texto resaltado</span>
+```
+
+Pedido: "pon este texto en rojo"
+
+```html
+<span style="color: #eb4949;">Texto en rojo</span>
+```
+
+Si el texto ya era `<span>Texto</span>`, el resultado con fondo azul es:
+
+```html
+<span style="background-color: #8fdef9; color: #111;">Texto</span>
+```

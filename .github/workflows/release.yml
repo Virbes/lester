@@ -1,0 +1,23 @@
+name: Release
+
+# Manual por ahora. La publicación automática llega con la sección 15 del diseño.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Construir y publicar
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for target in api worker; do
+            docker build -f docker/app/Dockerfile --target "$target" -t "$repo-$target:$GITHUB_SHA" .
+            docker push "$repo-$target:$GITHUB_SHA"
+          done

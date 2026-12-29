@@ -1,0 +1,10 @@
+groups:
+  - name: lester
+    rules:
+      - alert: ApiCaida
+        expr: up{job="lester-api"} == 0
+        for: 1m
+        labels:
+          severity: alta
+        annotations:
+          summary: Prometheus no puede leer las métricas de la API
